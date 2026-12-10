@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Python Server</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0b0f19;
+            color: #e5e7eb;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 650px;
+        }
+
+        .header {
+            margin-bottom: 35px;
+        }
+
+        .label {
+            color: #818cf8;
+            font-size: 12px;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            color: #9ca3af;
+        }
+
+        .card {
+            background: #151b2b;
+            border: 1px solid #293247;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 15px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            background: #22c55e;
+            border-radius: 50%;
+        }
+
+        .offline {
+            background: #ef4444;
+        }
+
+        .status-text {
+            font-weight: bold;
+        }
+
+        .info {
+            color: #9ca3af;
+            font-size: 14px;
+            line-height: 2;
+        }
+
+        .endpoint {
+            color: #a5b4fc;
+            font-family: monospace;
+        }
+
+        button {
+            background: #6366f1;
+            border: none;
+            padding: 12px 20px;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background: #4f46e5;
+        }
+
+        .footer {
+            margin-top: 25px;
+            color: #6b7280;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div class="label">SYSTEM STATUS / 001</div>
+
+        <h1>Python Server</h1>
+
+        <p class="subtitle">
+            Your FastAPI server is running.
+        </p>
+    </div>
+
+    <div class="card">
+
+        <div class="status">
+            <div class="dot" id="statusDot"></div>
+            <span class="status-text" id="statusText">
+                Checking server...
+            </span>
+        </div>
+
+        <div class="info">
+            Backend: FastAPI<br>
+            ASGI Server: Uvicorn<br>
+            Port: 8000<br>
+            API: <span class="endpoint">/api</span>
+        </div>
+
+        <button onclick="checkServer()">
+            Refresh status
+        </button>
+
+    </div>
+
+    <div class="card">
+        <div class="info">
+            <strong>Server response</strong>
+            <p id="message">Waiting for response...</p>
+            <p id="time"></p>
+        </div>
+    </div>
+
+    <div class="footer">
+        RUNNING LOCALLY · POWERED BY PYTHON
+    </div>
+
+</div>
+
+<script>
+
+async function checkServer() {
+
+    const dot = document.getElementById("statusDot");
+    const status = document.getElementById("statusText");
+
+    try {
+
+        const healthResponse = await fetch("/health");
+
+        if (!healthResponse.ok) {
+            throw new Error("Server unavailable");
+        }
+
+        const health = await healthResponse.json();
+
+        const apiResponse = await fetch("/api");
+        const data = await apiResponse.json();
+
+        if (health.status !== "healthy") {
+            throw new Error("Unhealthy server");
+        }
+
+        dot.classList.remove("offline");
+
+        status.textContent = "ONLINE";
+
+        document.getElementById("message").textContent =
+            data.message;
+
+        document.getElementById("time").textContent =
+            "Server time: " + data.time;
+
+    } catch (error) {
+
+        dot.classList.add("offline");
+
+        status.textContent = "OFFLINE";
+
+        document.getElementById("message").textContent =
+            "Cannot connect to server.";
+
+        document.getElementById("time").textContent = "";
+
+    }
+}
+
+checkServer();
+
+</script>
+
+</body>
+</html>

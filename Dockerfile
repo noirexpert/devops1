@@ -1,9 +1,13 @@
-FROM alpine:3.12
+FROM python:3.14-slim
 
 WORKDIR /app
 
-COPY server.py .
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
 
 EXPOSE 8000
 
-CMD [ "python" , "server.py"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
